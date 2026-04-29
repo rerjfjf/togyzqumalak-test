@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тоғызқұмалақ — Тест</title>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Noto+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f4f1eb;
+      --surface: #ffffff;
+      --card: #ffffff;
+      --border: #ddd8cc;
+      --gold: #b07d2e;
+      --gold-dim: #8a5e18;
+      --accent: #2563eb;
+      --green: #16a34a;
+      --red: #dc2626;
+      --text: #1c1a16;
+      --muted: #7a7060;
+      --radius: 14px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 16px 80px;
+      background-image:
+        radial-gradient(ellipse 60% 40% at 50% 0%, rgba(176,125,46,0.10) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 30% at 80% 80%, rgba(37,99,235,0.05) 0%, transparent 60%);
+    }
+
+    /* ── HEADER ── */
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+      animation: fadeDown .6s ease both;
+    }
+    .game-icon {
+      font-size: 56px;
+      line-height: 1;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 0 18px rgba(232,184,75,.5));
+    }
+    h1 {
+      font-family: 'Unbounded', sans-serif;
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      font-weight: 900;
+      color: var(--gold);
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+    }
+    .subtitle {
+      margin-top: 8px;
+      font-size: .9rem;
+      color: var(--muted);
+      letter-spacing: .5px;
+    }
+
+    /* ── PROGRESS ── */
+    .progress-bar-wrap {
+      width: 100%;
+      max-width: 660px;
+      background: var(--border);
+      border-radius: 100px;
+      height: 6px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+      border-radius: 100px;
+      transition: width .4s cubic-bezier(.4,0,.2,1);
+    }
+    .progress-label {
+      font-size: .78rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+      text-align: right;
+      width: 100%;
+      max-width: 660px;
+    }
+
+    /* ── CARD ── */
+    .quiz-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 660px;
+      padding: 32px 28px 28px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.09);
+      animation: fadeUp .45s ease both;
+    }
+    .question-num {
+      font-family: 'Unbounded', sans-serif;
+      font-size: .7rem;
+      color: var(--gold);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .question-text {
+      font-size: 1.1rem;
+      font-weight: 500;
+      line-height: 1.55;
+      margin-bottom: 24px;
+    }
+
+    /* ── OPTIONS ── */
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color .18s, background .18s, transform .12s;
+      font-size: .97rem;
+      text-align: left;
+      color: var(--text);
+      position: relative;
+      overflow: hidden;
+    }
+    .option::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity .2s;
+      background: linear-gradient(120deg, rgba(232,184,75,.06), transparent);
+    }
+    .option:hover:not(.disabled)::before { opacity: 1; }
+    .option:hover:not(.disabled) {
+      border-color: var(--gold-dim);
+      transform: translateX(3px);
+    }
+    .option-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Unbounded', sans-serif;
+      font-size: .7rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      transition: background .2s, border-color .2s, color .2s;
+      color: var(--muted);
+    }
+    .option.correct { border-color: var(--green); background: rgba(22,163,74,.08); }
+    .option.correct .option-letter { background: var(--green); border-color: var(--green); color: #fff; }
+    .option.wrong { border-color: var(--red); background: rgba(220,38,38,.07); }
+    .option.wrong .option-letter { background: var(--red); border-color: var(--red); color: #fff; }
+    .option.disabled { cursor: default; }
+
+    /* ── FEEDBACK ── */
+    .feedback {
+      margin-top: 20px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: .9rem;
+      font-weight: 500;
+      display: none;
+      animation: fadeUp .25s ease both;
+    }
+    .feedback.show { display: flex; align-items: center; gap: 10px; }
+    .feedback.ok { background: rgba(61,214,140,.12); color: var(--green); border: 1px solid rgba(61,214,140,.3); }
+    .feedback.bad { background: rgba(248,113,113,.10); color: var(--red); border: 1px solid rgba(248,113,113,.25); }
+
+    /* ── NEXT BUTTON ── */
+    .btn-next {
+      margin-top: 24px;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #8a5e18, var(--gold));
+      color: #fff;
+      font-family: 'Unbounded', sans-serif;
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: .5px;
+      cursor: pointer;
+      display: none;
+      transition: opacity .2s, transform .15s;
+    }
+    .btn-next:hover { opacity: .9; transform: translateY(-1px); }
+    .btn-next.visible { display: block; animation: fadeUp .25s ease both; }
+
+    /* ── RESULT ── */
+    .result-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 660px;
+      padding: 40px 28px;
+      text-align: center;
+      box-shadow: 0 4px 24px rgba(0,0,0,.09);
+      display: none;
+      animation: fadeUp .5s ease both;
+    }
+    .result-card.show { display: block; }
+    .result-emoji { font-size: 64px; margin-bottom: 16px; }
+    .result-title {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .result-score {
+      font-size: 3.5rem;
+      font-weight: 700;
+      font-family: 'Unbounded', sans-serif;
+      color: var(--text);
+      line-height: 1;
+      margin: 16px 0 4px;
+    }
+    .result-score span { color: var(--gold); }
+    .result-sub { color: var(--muted); font-size: .9rem; margin-bottom: 28px; }
+    .result-grade {
+      display: inline-block;
+      padding: 6px 18px;
+      border-radius: 100px;
+      font-family: 'Unbounded', sans-serif;
+      font-size: .8rem;
+      font-weight: 700;
+      margin-bottom: 28px;
+    }
+    .grade-5 { background: rgba(22,163,74,.10); color: var(--green); border: 1px solid rgba(22,163,74,.3); }
+    .grade-4 { background: rgba(37,99,235,.10); color: var(--accent); border: 1px solid rgba(37,99,235,.3); }
+    .grade-3 { background: rgba(176,125,46,.10); color: var(--gold); border: 1px solid rgba(176,125,46,.3); }
+    .grade-2 { background: rgba(220,38,38,.08); color: var(--red); border: 1px solid rgba(220,38,38,.25); }
+
+    .btn-restart {
+      padding: 14px 36px;
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--gold);
+      font-family: 'Unbounded', sans-serif;
+      font-size: .8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s, color .2s;
+    }
+    .btn-restart:hover { background: var(--gold); color: #fff; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeDown { from { opacity:0; transform: translateY(-16px); } to { opacity:1; transform: translateY(0); } }
+    @keyframes fadeUp   { from { opacity:0; transform: translateY(14px);  } to { opacity:1; transform: translateY(0); } }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 480px) {
+      .quiz-card, .result-card { padding: 22px 16px; }
+      .question-text { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="game-icon">🪨</div>
+  <h1>Тоғызқұмалақ</h1>
+  <p class="subtitle">Тест по физической культуре · 20 вопросов</p>
+</header>
+
+<div class="progress-bar-wrap">
+  <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+</div>
+<p class="progress-label" id="progressLabel">0 / 20</p>
+
+<div class="quiz-card" id="quizCard">
+  <div class="question-num" id="questionNum">Вопрос 1 из 20</div>
+  <div class="question-text" id="questionText"></div>
+  <div class="options" id="optionsContainer"></div>
+  <div class="feedback" id="feedback"></div>
+  <button class="btn-next" id="btnNext" onclick="nextQuestion()">Следующий вопрос →</button>
+</div>
+
+<div class="result-card" id="resultCard">
+  <div class="result-emoji" id="resultEmoji"></div>
+  <div class="result-title">Тест завершён!</div>
+  <div class="result-score" id="resultScore"><span id="scoreNum">0</span> / 20</div>
+  <div class="result-sub" id="resultSub"></div>
+  <div class="result-grade" id="resultGrade"></div>
+  <br/>
+  <button class="btn-restart" onclick="restart()">↺ Пройти снова</button>
+</div>
+
+<script>
+const questions = [
+  { q: "Сколько лунок (отау) у каждого игрока?", opts: ["7","8","9","10"], ans: 2 },
+  { q: "Сколько всего шариков (құмалақ) в начале игры?", opts: ["81","90","162","180"], ans: 2 },
+  { q: "Сколько құмалақ находится в каждом отау в начале игры?", opts: ["7","8","9","10"], ans: 2 },
+  { q: "Как называется специальная «выигрышная» лунка?", opts: ["Қазан","Тұздық","Отау","Белдеу"], ans: 1 },
+  { q: "Как называется накопитель выигранных құмалақ?", opts: ["Қазан","Тұздық","Атсырау","Белдеу"], ans: 0 },
+  { q: "Как называется ситуация, когда у игрока не остается ходов?", opts: ["Мат","Пат","Атсырау","Жеңіс"], ans: 2 },
+  { q: "Сколько құмалақ нужно набрать для победы?", opts: ["70","75","81","82"], ans: 3 },
+  { q: "В каком направлении выполняются ходы?", opts: ["Справа налево","Слева направо","По диагонали","В любом направлении"], ans: 1 },
+  { q: "Можно ли брать все құмалақ из отау при ходе?", opts: ["Нет","Да, кроме одного","Да","Только половину"], ans: 2 },
+  { q: "Что происходит, если последний құмалақ попадает в отау соперника и делает количество чётным?", opts: ["Ход пропускается","Игрок получает эти құмалақ","Игра заканчивается","Құмалақ возвращаются назад"], ans: 1 },
+  { q: "Сколько тұздық может получить один игрок?", opts: ["1","2","3","Неограниченно"], ans: 0 },
+  { q: "Можно ли делать тұздық из девятого отау?", opts: ["Да","Нет","Только в конце игры","Только один раз"], ans: 1 },
+  { q: "К какому виду игр относится тоғызқұмалақ?", opts: ["Подвижная игра","Командная игра","Интеллектуальная игра","Силовая игра"], ans: 2 },
+  { q: "Родиной игры тоғызқұмалақ является:", opts: ["Россия","Узбекистан","Казахстан","Монголия"], ans: 2 },
+  { q: "Сколько игроков участвует в партии?", opts: ["4","3","2","6"], ans: 2 },
+  { q: "Как называется одна ячейка на доске?", opts: ["Қазан","Отау","Тұздық","Құмалақ"], ans: 1 },
+  { q: "Что является основной целью игры?", opts: ["Быстро закончить игру","Захватить все отау","Набрать больше құмалақ","Сделать больше ходов"], ans: 2 },
+  { q: "Какой вид мышления развивает тоғызқұмалақ?", opts: ["Только физическое","Логическое","Художественное","Музыкальное"], ans: 1 },
+  { q: "Как называется один игровой шарик?", opts: ["Қазан","Отау","Құмалақ","Тұздық"], ans: 2 },
+  { q: "Что развивает игра тоғызқұмалақ?", opts: ["Логику и внимание","Только скорость","Только силу","Только выносливость"], ans: 0 },
+];
+
+const LETTERS = ["A","B","C","D"];
+let current = 0, score = 0, answered = false;
+
+function render() {
+  const q = questions[current];
+  document.getElementById('questionNum').textContent = `Вопрос ${current+1} из ${questions.length}`;
+  document.getElementById('questionText').textContent = q.q;
+  document.getElementById('progressFill').style.width = `${(current/questions.length)*100}%`;
+  document.getElementById('progressLabel').textContent = `${current} / ${questions.length}`;
+
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="option-letter">${LETTERS[i]}</span>${opt}`;
+    btn.onclick = () => select(i);
+    container.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.textContent = '';
+  document.getElementById('btnNext').classList.remove('visible');
+  answered = false;
+}
+
+function select(idx) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(o => o.classList.add('disabled'));
+
+  const fb = document.getElementById('feedback');
+  if (idx === q.ans) {
+    opts[idx].classList.add('correct');
+    score++;
+    fb.className = 'feedback ok show';
+    fb.innerHTML = '✅ Верно!';
+  } else {
+    opts[idx].classList.add('wrong');
+    opts[q.ans].classList.add('correct');
+    fb.className = 'feedback bad show';
+    fb.innerHTML = `❌ Неверно. Правильный ответ: <strong>${LETTERS[q.ans]}) ${q.opts[q.ans]}</strong>`;
+  }
+
+  const btnNext = document.getElementById('btnNext');
+  btnNext.textContent = current < questions.length - 1 ? 'Следующий вопрос →' : 'Завершить тест ✓';
+  btnNext.classList.add('visible');
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showResult();
+  } else {
+    render();
+  }
+}
+
+function showResult() {
+  document.getElementById('quizCard').style.display = 'none';
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('progressLabel').textContent = `${questions.length} / ${questions.length}`;
+
+  const pct = score / questions.length;
+  let emoji, gradeText, gradeClass, sub;
+  if (pct >= 0.9)      { emoji='🏆'; gradeText='Отлично — 5'; gradeClass='grade-5'; sub='Превосходный результат! Вы отлично знаете игру.'; }
+  else if (pct >= 0.75){ emoji='🎯'; gradeText='Хорошо — 4'; gradeClass='grade-4'; sub='Хороший результат! Есть немного над чем поработать.'; }
+  else if (pct >= 0.5) { emoji='📚'; gradeText='Удовлетворительно — 3'; gradeClass='grade-3'; sub='Неплохо, но стоит повторить материал.'; }
+  else                  { emoji='💪'; gradeText='Неудовлетворительно — 2'; gradeClass='grade-2'; sub='Рекомендуем повторить тему и пройти тест снова.'; }
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('scoreNum').textContent = score;
+  document.getElementById('resultSub').textContent = sub;
+  const grade = document.getElementById('resultGrade');
+  grade.textContent = gradeText;
+  grade.className = `result-grade ${gradeClass}`;
+  document.getElementById('resultCard').classList.add('show');
+}
+
+function restart() {
+  current = 0; score = 0; answered = false;
+  document.getElementById('resultCard').classList.remove('show');
+  document.getElementById('quizCard').style.display = 'block';
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
